@@ -44,10 +44,15 @@ def main():
     print("=" * 60)
 
     # 1. Generar datos de prueba (generadores, paso 2)
-    print(f"\nGenerando {CANTIDAD_CANDIDATOS} candidatos y {CANTIDAD_OFERTAS} ofertas...")
-    candidatos = list(generar_candidatos(CANTIDAD_CANDIDATOS, seed=42))
-    # Ojo: ofertas se deja como GENERADOR (no se convierte a lista),
-    # para que el batching lo consuma de forma lazy.
+    # Ni candidatos ni ofertas se materializan en una lista completa:
+    # - ofertas se deja como GENERADOR (se recorre una sola vez, en
+    #   lotes, dentro del batching).
+    # - candidatos se deja como FACTORY (una funcion que devuelve un
+    #   generador nuevo cada vez que se la llama), porque hace falta
+    #   recorrer todos los candidatos una vez por cada oferta del
+    #   lote, y un generador comun solo se puede recorrer una vez.
+    print(f"\nGenerando {CANTIDAD_CANDIDATOS} candidatos y {CANTIDAD_OFERTAS} ofertas (de forma lazy)...")
+    candidatos_factory = lambda: generar_candidatos(CANTIDAD_CANDIDATOS, seed=42)
     ofertas_generador = generar_ofertas(CANTIDAD_OFERTAS, seed=99)
 
     # 2. Procesar todas las solicitudes de empresas en lotes,
@@ -55,10 +60,10 @@ def main():
     #    (batching + paralelismo + memoizacion, todo integrado)
     print(f"\nProcesando solicitudes en lotes de {TAMANO_LOTE}...\n")
     inicio = time.perf_counter()
-  
+
     resultados = procesar_solicitudes_en_lotes(
         ofertas_generador,
-        candidatos,
+        candidatos_factory,
         tam_lote=TAMANO_LOTE,
         top_n=TOP_N,
         delay_io=DELAY_IO_SIMULADO,
@@ -81,13 +86,15 @@ def main():
     print(f"Cache de similitud (memoizacion): {similitud_cobertura_memo.cache_info()}")
 
     # 5. Ejemplo extra: consulta desde el punto de vista de UN candidato
-    #    (regeneramos las ofertas con la misma seed, porque el
-    #    generador original ya se consumio enteramente en el batching)
+    #    (regeneramos ofertas y candidatos con la misma seed: el
+    #    generador de ofertas original ya se consumio enteramente en
+    #    el batching, y candidatos_factory() siempre entrega un
+    #    generador nuevo)
     print("\n" + "-" * 60)
     print("EJEMPLO: mejores ofertas para el candidato #1")
     print("-" * 60)
-    ofertas_para_ejemplo = list(generar_ofertas(CANTIDAD_OFERTAS, seed=99))
-    candidato_ejemplo = candidatos[0]
+    ofertas_para_ejemplo = generar_ofertas(CANTIDAD_OFERTAS, seed=99)
+    candidato_ejemplo = next(candidatos_factory())
     print(f"Candidato: {candidato_ejemplo}")
     for r in mejores_ofertas_para(candidato_ejemplo, ofertas_para_ejemplo, top_n=TOP_N):
         print(f"  Oferta #{r['oferta_id']} -> score={r['score']}")

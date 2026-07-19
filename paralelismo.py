@@ -27,7 +27,7 @@ Por que threads y no otra cosa:
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from matching import calcular_match
+from matching_deprecated import calcular_match
 
 
 def registrar_postulacion(candidato, oferta, delay_io=0.05):
