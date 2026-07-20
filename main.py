@@ -13,7 +13,7 @@ import time
 
 from data_gen import generar_candidatos, generar_ofertas
 from batching import procesar_solicitudes_en_lotes
-from matching_deprecated import similitud_cobertura_memo, mejores_ofertas_para
+from matching import similitud_cobertura_memo, mejores_ofertas_para
 
 
 # --- Configuracion general (ajustar aca para probar distintos tamanos) ---

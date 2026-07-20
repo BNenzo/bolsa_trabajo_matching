@@ -1,87 +1,71 @@
 """
-matching.py
------------
-Calcula qué tan "compatible" es un candidato con una oferta laboral.
-
-Concepto aplicado: "Optimizacion algoritmica" + "IA: algoritmo de
-recomendacion basado en similitud de perfiles".
-
-Usamos similitud de Jaccard entre el conjunto de skills del candidato
-y el conjunto de skills requeridas por la oferta:
-
-    Jaccard(A, B) = |A interseccion B| / |A union B|
-
-Da un numero entre 0 (nada en comun) y 1 (mismas skills exactas).
-Es un algoritmo simple, clasico de sistemas de recomendacion, y
-barato de calcular porque las operaciones de interseccion/union
-sobre sets en Python son muy eficientes.
+Concepto aplicado:
+"IA: algoritmo de recomendacion basado en similitud de perfiles".
+"Memoizacion".
 """
 
-from functools import lru_cache
 from models import Candidato, Oferta
+from sklearn.metrics import recall_score
+from functools import lru_cache
 
+# def similitud_cobertura(skills_candidato: set, skills_oferta: set) -> float:
+#     """Calcula que porcentaje de las skills pedidas por la oferta
+#     tiene el candidato, usando sklearn.metrics.recall_score.
 
-def similitud_jaccard(skills_a: set, skills_b: set) -> float:
-    """Calcula la similitud de Jaccard entre dos conjuntos de skills.
+#     Funcionamiento:
+#         - "y_true" (etiquetas verdaderas) = las skills que la oferta
+#           pide (1 si la skill esta en skills_oferta, 0 si no).
+#         - "y_pred" (prediccion) = las skills que tiene el candidato
+#           (1 si esta en skills_candidato, 0 si no).
+#         - recall = cuantas de las skills requeridas SI tiene el
+#           candidato, sobre el total de skills requeridas.
+#           Los "falsos positivos" (skills de mas del candidato)
+#           no afectan el recall.
 
-    Args:
-        skills_a: primer conjunto de skills.
-        skills_b: segundo conjunto de skills.
+#     Args:
+#         skills_candidato: conjunto de skills del candidato.
+#         skills_oferta: conjunto de skills requeridas por la oferta.
 
-    Returns:
-        Un float entre 0.0 y 1.0. Si ambos conjuntos estan vacios,
-        devuelve 0.0 para evitar division por cero.
-    """
-    if not skills_a and not skills_b:
-        return 0.0
+#     Returns:
+#         Un float entre 0.0 y 1.0. Si la oferta no pide skills,
+#         devuelve 1.0 (cualquier candidato cumple).
+#     """
+#     if not skills_oferta:
+#         return 1.0
 
-    interseccion = skills_a & skills_b
-    union = skills_a | skills_b
+#     universo = sorted(skills_candidato | skills_oferta)
+#     y_true = [1 if s in skills_oferta else 0 for s in universo]
+#     y_pred = [1 if s in skills_candidato else 0 for s in universo]
 
-    return len(interseccion) / len(union)
+#     return round(recall_score(y_true, y_pred, zero_division=0), 3)
 
 
 @lru_cache(maxsize=10_000)
-def similitud_jaccard_memo(skills_a: frozenset, skills_b: frozenset) -> float:
-    """Version memoizada de similitud_jaccard.
-
-    Concepto aplicado: "Memoizacion".
-
-    Por que frozenset y no set:
-        `lru_cache` guarda un diccionario interno donde la clave son
-        los argumentos de la funcion. Para que algo sea clave de un
-        diccionario, tiene que ser *hashable* (inmutable). Un `set`
-        normal es mutable -> no es hashable -> no se puede usar como
-        clave. `frozenset` es la version inmutable de un set, por
-        eso la usamos aca.
-
-    La logica del calculo es identica a similitud_jaccard(). Lo unico
-    que cambia es que, si esta funcion ya fue llamada antes con
-    exactamente el mismo par de conjuntos de skills, el resultado
-    se devuelve directo desde el cache, sin volver a calcular la
-    interseccion/union.
-
+def similitud_cobertura_memo(skills_candidato: frozenset, skills_oferta: frozenset) -> float:
+    """  
     Args:
-        skills_a: primer conjunto de skills (debe ser frozenset).
-        skills_b: segundo conjunto de skills (debe ser frozenset).
-
+        skills_candidato: skills del candidato (debe ser frozenset).
+        skills_oferta: skills requeridas (debe ser frozenset).
+ 
     Returns:
         Un float entre 0.0 y 1.0.
     """
-    if not skills_a and not skills_b:
-        return 0.0
-
-    interseccion = skills_a & skills_b
-    union = skills_a | skills_b
-
-    return len(interseccion) / len(union)
+    if not skills_oferta:
+        return 1.0
+ 
+    universo = sorted(skills_candidato | skills_oferta)
+    y_true = [1 if s in skills_oferta else 0 for s in universo]
+    y_pred = [1 if s in skills_candidato else 0 for s in universo]
+ 
+    return round(recall_score(y_true, y_pred, zero_division=0), 3)
+ 
 
 
 def calcular_match(candidato: Candidato, oferta: Oferta) -> dict:
     """Evalua que tan compatible es un candidato con una oferta.
 
     Combina dos factores:
-        - Similitud de skills (Jaccard), con peso 0.8.
+        - Similitud de skills, con peso 0.8.
         - Cumplimiento del minimo de experiencia, con peso 0.2.
 
     Args:
@@ -99,11 +83,11 @@ def calcular_match(candidato: Candidato, oferta: Oferta) -> dict:
             "cumple_experiencia": True,
         }
     """
-    # Usamos la version memoizada: convertimos los sets a frozenset
-    # porque lru_cache necesita argumentos hashables (inmutables).
-    skills_candidato = frozenset(candidato.skills)
+
+    skills_candidato = frozenset(candidato.skills) # convertir set a inmutable para que funcione el memo
     skills_oferta = frozenset(oferta.skills_requeridas)
-    similitud = similitud_jaccard_memo(skills_candidato, skills_oferta)
+    similitud = similitud_cobertura_memo(skills_candidato, skills_oferta)
+    
     cumple_experiencia = candidato.anios_experiencia >= oferta.anios_experiencia_min
 
     score = (similitud * 0.8) + (0.2 if cumple_experiencia else 0.0)
