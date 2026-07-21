@@ -12,3 +12,9 @@ python3 -m venv venv
 # 3. Activar el entorno virtual
 source venv/bin/activate
 ```
+
+run UI: streamlit run app.py
+
+python -m cProfile -o resultado_paralelo.prof profiling_optimizado.py
+snakeviz resultado_paralelo.prof
+snakeviz resultado_sin_optimizar.prof

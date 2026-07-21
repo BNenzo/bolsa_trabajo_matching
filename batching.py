@@ -2,7 +2,6 @@
 Concepto aplicado: "Batching".
 """
 
-from matching import mejores_ofertas_para, mejores_candidatos_para
 from paralelismo import procesar_postulaciones_en_paralelo
 
 def generar_lotes(iterable, tam_lote):

@@ -9,7 +9,7 @@ import streamlit as st
 
 from data_gen import generar_candidatos, generar_ofertas
 from batching import procesar_solicitudes_en_lotes
-from matching import similitud_cobertura_memo, mejores_ofertas_para
+from matching import similitud_cobertura_memo
 from indices import (
     construir_indice_por_ubicacion,
     construir_indice_skills_candidatos,
