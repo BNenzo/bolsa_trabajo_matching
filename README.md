@@ -19,5 +19,8 @@ python -m cProfile -o resultado_paralelo.prof profiling_optimizado.py
 snakeviz resultado_paralelo.prof
 snakeviz resultado_sin_optimizar.prof
 
-tests: python -m pytest tests/ -v
+tests:
+
+python -m pytest tests/ -v
+python -m pytest tests/ --cov=batching --cov=indices --cov=matching --cov=paralelismo --cov-report=term-missing
 ```
