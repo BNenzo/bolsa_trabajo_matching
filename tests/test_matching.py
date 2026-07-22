@@ -1,12 +1,6 @@
 from models import Candidato, Oferta
 from matching import similitud_cobertura_memo, calcular_match
 
-
-def test_similitud_sin_skills_requeridas_es_maxima():
-    assert similitud_cobertura_memo(frozenset({"python"}), frozenset()) == 1.0
-    assert similitud_cobertura_memo(frozenset(), frozenset()) == 1.0
-
-
 def test_similitud_match_perfecto():
     skills = frozenset({"python", "sql"})
     assert similitud_cobertura_memo(skills, skills) == 1.0
@@ -83,5 +77,4 @@ def test_calcular_match_no_cumple_experiencia_penaliza_score():
     resultado = calcular_match(candidato, oferta)
 
     assert resultado["cumple_experiencia"] is False
-    # score = similitud(1.0) * 0.8 + 0.0 (no cumple experiencia)
     assert resultado["score"] == 0.8

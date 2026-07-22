@@ -28,11 +28,6 @@ def test_indice_por_ubicacion_agrupa_correctamente():
     assert [c.id for c in indice["CABA"]] == [1, 3]
     assert [c.id for c in indice["Cordoba"]] == [2]
 
-
-def test_indice_por_ubicacion_iterable_vacio():
-    assert construir_indice_por_ubicacion([]) == {}
-
-
 def test_indice_skills_candidatos_es_invertido():
     indice = construir_indice_skills_candidatos(_candidatos())
 

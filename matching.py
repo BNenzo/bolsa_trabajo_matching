@@ -21,9 +21,9 @@ def similitud_cobertura_memo(skills_candidato: frozenset, skills_oferta: frozens
     if not skills_oferta:
         return 1.0
  
-    universo = sorted(skills_candidato | skills_oferta)
-    y_true = [1 if s in skills_oferta else 0 for s in universo]
-    y_pred = [1 if s in skills_candidato else 0 for s in universo]
+    todas_las_skills = sorted(skills_candidato | skills_oferta)
+    y_true = [1 if s in skills_oferta else 0 for s in todas_las_skills]
+    y_pred = [1 if s in skills_candidato else 0 for s in todas_las_skills]
  
     return round(recall_score(y_true, y_pred, zero_division=0), 3)
  

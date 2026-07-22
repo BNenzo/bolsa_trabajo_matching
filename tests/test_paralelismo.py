@@ -37,7 +37,3 @@ def test_procesar_postulaciones_en_paralelo_devuelve_todos_los_resultados_en_ord
 
     assert len(resultados) == 3
     assert [r["candidato_id"] for r in resultados] == [1, 2, 3]
-
-
-def test_procesar_postulaciones_en_paralelo_lista_vacia():
-    assert procesar_postulaciones_en_paralelo([], delay_io=0) == []

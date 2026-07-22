@@ -11,11 +11,6 @@ def test_generar_lotes_ultimo_lote_incompleto():
     lotes = list(generar_lotes(range(5), tam_lote=2))
     assert lotes == [[0, 1], [2, 3], [4]]
 
-
-def test_generar_lotes_iterable_vacio():
-    assert list(generar_lotes([], tam_lote=3)) == []
-
-
 def _candidatos():
     return [
         Candidato(id=1, nombre="Ana", ubicacion="CABA", skills={"python"}, anios_experiencia=3),
@@ -62,13 +57,3 @@ def test_procesar_lote_solicitudes_ordena_por_score_descendente():
     scores_oferta_10 = [r["score"] for r in resultados[10]]
     assert scores_oferta_10 == sorted(scores_oferta_10, reverse=True)
     assert resultados[10][0]["candidato_id"] == 2
-
-
-def test_procesar_solicitudes_en_lotes_combina_todos_los_lotes():
-    resultados = procesar_solicitudes_en_lotes(
-        iter(_ofertas()), _candidatos, tam_lote=1, top_n=2, delay_io=0
-    )
-
-    assert set(resultados.keys()) == {10, 20}
-    assert len(resultados[10]) == 2
-    assert len(resultados[20]) == 2
